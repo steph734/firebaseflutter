@@ -1,9 +1,9 @@
 // pages/NavNotificationsPage.dart
 import 'package:flutter/material.dart';
 import 'package:foodtracker_firebase/Properties/notificationAssets/notificationBox.dart';
-import 'package:foodtracker_firebase/Properties/notificationAssets/notification_service.dart';
 import 'package:foodtracker_firebase/model/notification_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:foodtracker_firebase/services/notification_service.dart';
 
 class NavNotificationsPage extends StatefulWidget {
   const NavNotificationsPage({super.key});

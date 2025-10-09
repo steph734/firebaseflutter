@@ -14,6 +14,7 @@ class FirebaseCollectionInitializer {
       await _initializePostsCollection(firestore);
       await _initializeCommentsCollection(firestore);
       await _initializeHeartReactionsCollection(firestore);
+      await _initializeNotificationsCollection(firestore);
 
       print('✅ All Firebase collections initialized successfully!');
     } catch (e) {
@@ -95,7 +96,8 @@ class FirebaseCollectionInitializer {
         'location': 'Obrero, Davao City',
         'rates': '4.5',
         'images': 'images/food2.jpg',
-        'userName': 'John Doe', // Denormalized for easy access
+        'userId': 'user_001',
+        'userName': 'John Doe',
         'restaurantName': 'Lala\'s Barbecue',
         'timestamp': Timestamp.now(),
         'isLiked': false,
@@ -110,7 +112,8 @@ class FirebaseCollectionInitializer {
         'location': 'Obrero, Davao City',
         'rates': '4.2',
         'images': 'images/food3.jpg',
-        'userName': 'Jane Smith', // Denormalized for easy access
+        'userId': 'user_002',
+        'userName': 'Jane Smith',
         'restaurantName': 'Slate Coffee + Deli',
         'timestamp': Timestamp.now(),
         'isLiked': true,
@@ -125,8 +128,8 @@ class FirebaseCollectionInitializer {
         'location': 'Obrero, Davao City',
         'rates': '4.8',
         'images': 'images/food4.jpg',
-        'userId': 'user_003', // Links to Mike Johnson
-        'userName': 'Mike Johnson', // Denormalized for easy access
+        'userId': 'user_003',
+        'userName': 'Mike Johnson',
         'restaurantName': '呑ん気 Nonki Japanese Restaurant',
         'timestamp': Timestamp.now(),
         'isLiked': false,
@@ -314,6 +317,83 @@ class FirebaseCollectionInitializer {
 
     print(
       '✅ Created heart reactions collection with ${sampleHearts.length} sample reactions',
+    );
+  }
+
+  // ==================== NOTIFICATIONS COLLECTION ====================
+  static Future<void> _initializeNotificationsCollection(
+    FirebaseFirestore firestore,
+  ) async {
+    final snapshot = await firestore.collection('notifications').limit(1).get();
+    if (snapshot.docs.isNotEmpty) {
+      print('🔔 Notifications collection already exists.');
+      return;
+    }
+
+    print('📝 Creating notifications collection...');
+
+    // Create sample notifications
+    final sampleNotifications = [
+      {
+        'id': 'notif_001',
+        'targetUserId': 'user_001',
+        'triggeredByUserId': 'user_002',
+        'type': 'like',
+        'title': 'New Like',
+        'message': 'Jane Smith liked your post about Lala\'s Barbecue',
+        'postId': 'post_001',
+        'isRead': false,
+        'createdAt': Timestamp.now(),
+        'additionalData': {
+          'postImage': 'images/food2.jpg',
+          'userPhotoURL': 'https://example.com/avatars/jane.jpg',
+          'restaurantName': 'Lala\'s Barbecue',
+        },
+      },
+      {
+        'id': 'notif_002',
+        'targetUserId': 'user_001',
+        'triggeredByUserId': 'user_003',
+        'type': 'comment',
+        'title': 'New Comment',
+        'message':
+            'Mike Johnson commented: "How were the prices? Worth..." on your post',
+        'postId': 'post_001',
+        'isRead': true,
+        'createdAt': Timestamp.fromDate(
+          DateTime.now().subtract(const Duration(hours: 2)),
+        ),
+        'additionalData': {
+          'postImage': 'images/food2.jpg',
+          'userPhotoURL': null,
+          'restaurantName': 'Lala\'s Barbecue',
+          'commentPreview': 'How were the prices? Worth...',
+        },
+      },
+      {
+        'id': 'notif_003',
+        'targetUserId': 'user_002',
+        'triggeredByUserId': 'user_001',
+        'type': 'follow',
+        'title': 'New Follower',
+        'message': 'John Doe started following you',
+        'isRead': false,
+        'createdAt': Timestamp.fromDate(
+          DateTime.now().subtract(const Duration(days: 1)),
+        ),
+        'additionalData': {
+          'userPhotoURL': 'https://example.com/avatars/john.jpg',
+        },
+      },
+    ];
+
+    for (var notifData in sampleNotifications) {
+      final String notifId = notifData['id'] as String;
+      await firestore.collection('notifications').doc(notifId).set(notifData);
+    }
+
+    print(
+      '✅ Created notifications collection with ${sampleNotifications.length} sample notifications',
     );
   }
 
